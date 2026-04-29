@@ -27,4 +27,11 @@ export const authAPI = {
   getProfile: () => api.get('/profile'),
 };
 
+export const tasksAPI = {
+  getTasks: () => api.get('/tasks'),
+  createTask: (data: Record<string, any>) => api.post('/tasks', data),
+  updateTask: (taskId: string, data: Record<string, any>) => api.patch(`/tasks/${taskId}`, data),
+  deleteTask: (taskId: string) => api.delete(`/tasks/${taskId}`),
+};
+
 export default api;

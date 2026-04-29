@@ -1,8 +1,8 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { User, Task, Workspace, Notification, Message, Activity, Theme, ViewMode, TabView } from '../types';
-import { teamMembers, workspaces, initialTasks, activities, notifications, messages } from '../data/mockData';
-import { authAPI } from '../api';
+import { teamMembers, workspaces, activities, notifications, messages } from '../data/mockData';
+import { authAPI, tasksAPI } from '../api';
 
 interface ThemeConfig {
   name: Theme;
@@ -46,7 +46,7 @@ interface AppContextType {
   // Tasks
   tasks: Task[];
   setTasks: React.Dispatch<React.SetStateAction<Task[]>>;
-  addTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'comments' | 'attachments' | 'timeEntries' | 'totalTimeSpent'>) => void;
+  addTask: (task: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'comments' | 'attachments' | 'timeEntries' | 'totalTimeSpent'>) => Promise<void>;
   updateTask: (taskId: string, updates: Partial<Task>) => void;
   deleteTask: (taskId: string) => void;
   moveTask: (taskId: string, newStatus: Task['status']) => void;
@@ -96,13 +96,18 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   useEffect(() => {
     const token = localStorage.getItem('token');
     if (token) {
-      authAPI.getUser().then(response => {
-        setUser(response.data);
-        setIsAuthenticated(true);
-      }).catch(() => {
-        localStorage.removeItem('token');
-        setIsAuthenticated(false);
-      });
+      Promise.all([authAPI.getUser(), tasksAPI.getTasks()])
+        .then(([userResponse, tasksResponse]) => {
+          setUser(userResponse.data);
+          setTasks(normalizeTasks(tasksResponse.data));
+          setIsAuthenticated(true);
+        })
+        .catch(() => {
+          localStorage.removeItem('token');
+          setUser(null);
+          setTasks([]);
+          setIsAuthenticated(false);
+        });
     }
   }, []);
 
@@ -119,7 +124,7 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace>(workspaces[0]);
 
   // Tasks state
-  const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [tasks, setTasks] = useState<Task[]>([]);
 
   // Team state
   const [team, setTeam] = useState<User[]>(teamMembers);
@@ -159,12 +164,33 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
 
   const currentThemeConfig = themeConfigs.find(t => t.name === theme) || themeConfigs[0];
 
+  const normalizeTask = (task: any): Task => ({
+    ...task,
+    dueDate: task.due_date ?? task.dueDate ?? '',
+    tags: task.tags ?? [],
+    subtasks: task.subtasks ?? [],
+    attachments: task.attachments ?? [],
+    comments: task.comments ?? [],
+    timeEntries: task.time_entries ?? task.timeEntries ?? [],
+    totalTimeSpent: task.total_time_spent ?? task.totalTimeSpent ?? 0,
+    isStarred: task.is_starred ?? task.isStarred ?? false,
+    isRecurring: task.is_recurring ?? task.isRecurring ?? false,
+    recurringPattern: task.recurring_pattern ?? task.recurringPattern,
+    dependencies: task.dependencies ?? [],
+    createdAt: task.created_at ?? task.createdAt ?? new Date().toISOString().split('T')[0],
+    updatedAt: task.updated_at ?? task.updatedAt ?? new Date().toISOString().split('T')[0],
+  });
+
+  const normalizeTasks = (tasks: any[]): Task[] => tasks.map(normalizeTask);
+
   // Auth functions
   const login = async (email: string, password: string) => {
     const response = await authAPI.login({ email, password });
     const { token, user: userData } = response.data;
     localStorage.setItem('token', token);
     setUser(userData);
+    const tasksResponse = await tasksAPI.getTasks();
+    setTasks(normalizeTasks(tasksResponse.data));
     setIsAuthenticated(true);
   };
 
@@ -173,30 +199,31 @@ export const AppProvider: React.FC<{ children: ReactNode }> = ({ children }) => 
     const { token, user: userData } = response.data;
     localStorage.setItem('token', token);
     setUser(userData);
+    const tasksResponse = await tasksAPI.getTasks();
+    setTasks(normalizeTasks(tasksResponse.data));
     setIsAuthenticated(true);
   };
 
   const logout = () => {
     localStorage.removeItem('token');
     setUser(null);
+    setTasks([]);
     setIsAuthenticated(false);
   };
 
   // Task functions
-  const addTask = (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'comments' | 'attachments' | 'timeEntries' | 'totalTimeSpent'>) => {
-    const newTask: Task = {
+  const addTask = async (taskData: Omit<Task, 'id' | 'createdAt' | 'updatedAt' | 'comments' | 'attachments' | 'timeEntries' | 'totalTimeSpent'>) => {
+    const response = await tasksAPI.createTask({
       ...taskData,
-      id: `task-${Date.now()}`,
-      createdAt: new Date().toISOString().split('T')[0],
-      updatedAt: new Date().toISOString().split('T')[0],
       comments: [],
       attachments: [],
-      timeEntries: [],
-      totalTimeSpent: 0,
-    };
+      time_entries: [],
+      total_time_spent: 0,
+      dependencies: taskData.dependencies || [],
+    });
+    const newTask: Task = normalizeTask(response.data);
     setTasks(prev => [...prev, newTask]);
-    
-    // Add activity
+
     const newActivity: Activity = {
       id: `act-${Date.now()}`,
       type: 'task_created',
