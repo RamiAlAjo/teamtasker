@@ -5,10 +5,18 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * Task Model - Represents a task in the TeamTasker application
+ *
+ * This model handles task data including title, description, status, priority,
+ * assignees, due dates, tags, subtasks, and other task-related attributes.
+ * Uses Laravel's Eloquent ORM for database interactions.
+ */
 class Task extends Model
 {
     use HasFactory;
 
+    // Mass assignable attributes - defines which fields can be set via mass assignment
     protected $fillable = [
         'title',
         'description',
@@ -28,6 +36,8 @@ class Task extends Model
         'dependencies',
     ];
 
+    // Attribute casting - automatically converts database values to appropriate PHP types
+    // Arrays are JSON decoded, booleans are cast properly, dates are formatted
     protected $casts = [
         'assignees' => 'array',
         'tags' => 'array',

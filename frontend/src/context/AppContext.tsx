@@ -1,3 +1,8 @@
+// AppContext.tsx - Global state management for TeamTasker application
+// This context provides centralized state management for authentication, tasks,
+// workspaces, theming, notifications, and all other application data.
+// It uses React Context API to share state across all components without prop drilling.
+
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import type { User, Task, Workspace, Notification, Message, Activity, Theme, ViewMode, TabView } from '../types';

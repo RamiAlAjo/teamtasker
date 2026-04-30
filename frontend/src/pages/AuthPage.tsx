@@ -1,15 +1,27 @@
+// AuthPage.tsx - Authentication page for TeamTasker
+// This component handles user login and registration with a beautiful,
+// animated interface. It integrates with the AppContext for authentication
+// and provides theme switching capabilities with social login options.
+
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 
 const AuthPage: React.FC = () => {
+  // Extract authentication functions and theme settings from AppContext
+  // These handle login, registration, and UI theming throughout the app
   const { login, register, theme, setTheme, darkMode, setDarkMode, themeConfigs, currentThemeConfig } = useApp();
-  const [isLogin, setIsLogin] = useState(true);
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [showThemeMenu, setShowThemeMenu] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
 
+  // Local state for form management and UI controls
+  // Tracks whether user is on login or register mode, form inputs, and UI toggles
+  const [isLogin, setIsLogin] = useState(true); // Toggle between login and registration
+  const [name, setName] = useState(''); // Full name for registration
+  const [email, setEmail] = useState(''); // Email for both login and registration
+  const [password, setPassword] = useState(''); // Password for both login and registration
+  const [showThemeMenu, setShowThemeMenu] = useState(false); // Controls theme selector dropdown
+  const [rememberMe, setRememberMe] = useState(false); // Remember me checkbox for login
+
+  // Handle form submission for both login and registration
+  // Prevents default form behavior and calls appropriate auth function
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (isLogin) {
@@ -19,46 +31,48 @@ const AuthPage: React.FC = () => {
     }
   };
 
+  // Main component render - Full-screen authentication interface
+  // Features animated background, responsive design, and theme-aware styling
   return (
     <div className={`min-h-screen relative overflow-hidden transition-colors duration-500 ${
       darkMode ? 'bg-gray-950' : 'bg-gradient-to-br from-slate-50 via-white to-slate-100'
     }`}>
-      {/* Animated Background */}
+      {/* Animated Background - Creates a dynamic, theme-aware visual backdrop */}
       <div className="absolute inset-0 overflow-hidden">
-        {/* Grid Pattern */}
+        {/* Grid Pattern - Subtle grid overlay that adapts to current theme colors */}
         <div className={`absolute inset-0 ${darkMode ? 'opacity-5' : 'opacity-[0.03]'}`}
           style={{
             backgroundImage: `linear-gradient(${currentThemeConfig.primary}40 1px, transparent 1px), linear-gradient(90deg, ${currentThemeConfig.primary}40 1px, transparent 1px)`,
             backgroundSize: '60px 60px'
           }}
         />
-        
-        {/* Gradient Orbs */}
-        <div 
+
+        {/* Gradient Orbs - Large blurred circles with theme colors that pulse slowly */}
+        <div
           className="absolute top-0 right-0 w-[800px] h-[800px] rounded-full blur-3xl animate-pulse"
-          style={{ 
+          style={{
             background: `radial-gradient(circle, ${currentThemeConfig.primary}15 0%, transparent 70%)`,
             animationDuration: '8s'
           }}
         />
-        <div 
+        <div
           className="absolute bottom-0 left-0 w-[600px] h-[600px] rounded-full blur-3xl animate-pulse"
-          style={{ 
+          style={{
             background: `radial-gradient(circle, ${currentThemeConfig.secondary}15 0%, transparent 70%)`,
             animationDuration: '10s',
             animationDelay: '2s'
           }}
         />
-        <div 
+        <div
           className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] rounded-full blur-3xl animate-pulse"
-          style={{ 
+          style={{
             background: `radial-gradient(circle, ${currentThemeConfig.primary}10 0%, transparent 70%)`,
             animationDuration: '12s',
             animationDelay: '4s'
           }}
         />
 
-        {/* Floating Elements */}
+        {/* Floating Elements - Randomly positioned small dots that float and rotate */}
         {[...Array(20)].map((_, i) => (
           <div
             key={i}
@@ -76,22 +90,22 @@ const AuthPage: React.FC = () => {
           />
         ))}
 
-        {/* Geometric Shapes */}
-        <div 
+        {/* Geometric Shapes - Decorative elements that rotate and bounce */}
+        <div
           className="absolute top-20 left-20 w-20 h-20 border-2 rounded-2xl animate-spin-slow"
           style={{ borderColor: `${currentThemeConfig.primary}30`, animationDuration: '25s' }}
         />
-        <div 
+        <div
           className="absolute bottom-32 right-32 w-16 h-16 border-2 rounded-full animate-spin-slow"
           style={{ borderColor: `${currentThemeConfig.secondary}30`, animationDuration: '20s', animationDirection: 'reverse' }}
         />
-        <div 
+        <div
           className="absolute top-1/3 right-20 w-12 h-12 border-2 rotate-45 animate-bounce-slow"
           style={{ borderColor: `${currentThemeConfig.primary}25` }}
         />
       </div>
 
-      {/* Header */}
+      {/* Header - Contains logo/branding and theme controls */}
       <header className="relative z-10 flex items-center justify-between px-6 py-4 lg:px-12">
         <div className="flex items-center gap-3">
           <div 
@@ -185,22 +199,22 @@ const AuthPage: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Content */}
+      {/* Main Content - Centered authentication form with responsive layout */}
       <main className="relative z-10 flex items-center justify-center min-h-[calc(100vh-80px)] px-4 py-8">
         <div className="w-full max-w-md">
-          {/* Auth Card */}
+          {/* Auth Card - Main authentication form container with glass morphism effect */}
           <div className={`rounded-3xl p-8 shadow-2xl backdrop-blur-xl border ${
-            darkMode 
-              ? 'bg-gray-900/80 border-gray-800' 
+            darkMode
+              ? 'bg-gray-900/80 border-gray-800'
               : 'bg-white/90 border-white'
           }`}>
-            {/* Tabs */}
+            {/* Tabs - Toggle between login and registration modes */}
             <div className={`flex rounded-2xl p-1.5 mb-8 ${darkMode ? 'bg-gray-800' : 'bg-gray-100'}`}>
               <button
                 onClick={() => setIsLogin(true)}
                 className={`flex-1 py-3 px-4 rounded-xl text-sm font-semibold transition-all ${
-                  isLogin 
-                    ? 'text-white shadow-lg' 
+                  isLogin
+                    ? 'text-white shadow-lg'
                     : darkMode ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700'
                 }`}
                 style={isLogin ? { background: `linear-gradient(135deg, ${currentThemeConfig.primary}, ${currentThemeConfig.secondary})` } : {}}
@@ -210,8 +224,8 @@ const AuthPage: React.FC = () => {
               <button
                 onClick={() => setIsLogin(false)}
                 className={`flex-1 py-3 px-4 rounded-xl text-sm font-semibold transition-all ${
-                  !isLogin 
-                    ? 'text-white shadow-lg' 
+                  !isLogin
+                    ? 'text-white shadow-lg'
                     : darkMode ? 'text-gray-400 hover:text-gray-200' : 'text-gray-500 hover:text-gray-700'
                 }`}
                 style={!isLogin ? { background: `linear-gradient(135deg, ${currentThemeConfig.primary}, ${currentThemeConfig.secondary})` } : {}}
@@ -220,7 +234,7 @@ const AuthPage: React.FC = () => {
               </button>
             </div>
 
-            {/* Welcome Text */}
+            {/* Welcome Text - Dynamic header and subtitle based on auth mode */}
             <div className="text-center mb-8">
               <h1 className={`text-2xl font-bold mb-2 ${darkMode ? 'text-white' : 'text-gray-900'}`}>
                 {isLogin ? 'Welcome back!' : 'Create your account'}
@@ -230,7 +244,7 @@ const AuthPage: React.FC = () => {
               </p>
             </div>
 
-            {/* Social Login */}
+            {/* Social Login - Alternative authentication methods */}
             <div className="grid grid-cols-3 gap-3 mb-6">
               {[
                 { name: 'Google', icon: (
@@ -272,7 +286,7 @@ const AuthPage: React.FC = () => {
               <div className={`flex-1 h-px ${darkMode ? 'bg-gray-700' : 'bg-gray-200'}`} />
             </div>
 
-            {/* Form */}
+            {/* Form - Email/password authentication form with conditional fields */}
             <form onSubmit={handleSubmit} className="space-y-4">
               {!isLogin && (
                 <div>
@@ -407,7 +421,7 @@ const AuthPage: React.FC = () => {
             )}
           </div>
 
-          {/* Trust Badges */}
+          {/* Trust Badges - Security and reliability indicators */}
           <div className="flex items-center justify-center gap-6 mt-8">
             {[
               { icon: '🔒', text: 'SSL Secured' },
@@ -423,7 +437,7 @@ const AuthPage: React.FC = () => {
         </div>
       </main>
 
-      {/* CSS Animations */}
+      {/* CSS Animations - Custom keyframe definitions for floating and rotating elements */}
       <style>{`
         @keyframes float {
           0%, 100% { transform: translateY(0) rotate(0deg); }

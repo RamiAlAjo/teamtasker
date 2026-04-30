@@ -1,3 +1,7 @@
+// types.ts - TypeScript type definitions for TeamTasker
+// This file contains all the interface definitions used throughout the application
+// for type safety and better development experience.
+
 export interface User {
   id: string;
   name: string;

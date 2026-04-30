@@ -1,8 +1,17 @@
+// Dashboard.tsx - Main dashboard component for TeamTasker
+// This component renders the primary interface for task management,
+// team collaboration, and workspace navigation.
+// It integrates with the AppContext for state management and provides
+// multiple views (board, list, calendar, analytics) for task visualization.
+
 import React, { useState } from 'react';
 import { useApp } from '../context/AppContext';
 import type { Task, User } from '../types';
 
 const Dashboard: React.FC = () => {
+  // Extract all necessary data and functions from the AppContext
+  // This includes user info, theme settings, workspace data, tasks, team members,
+  // notifications, messages, and UI state management functions
   const {
     user, logout, darkMode, setDarkMode, theme, setTheme, themeConfigs, currentThemeConfig,
     workspaces, currentWorkspace, setCurrentWorkspace,
@@ -14,6 +23,8 @@ const Dashboard: React.FC = () => {
     searchQuery, setSearchQuery, filterPriority, setFilterPriority, filterAssignee, setFilterAssignee,
   } = useApp();
 
+  // Local state for UI modals and interactions
+  // These control the visibility of various panels, menus, and modals throughout the dashboard
   const [showWorkspaceMenu, setShowWorkspaceMenu] = useState(false);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -26,17 +37,21 @@ const Dashboard: React.FC = () => {
   const [newMessage, setNewMessage] = useState('');
   const [newComment, setNewComment] = useState('');
 
-  // New task form
+  // State for new task creation form
+  // Holds the form data for creating a new task with default values
   const [newTask, setNewTask] = useState({
     title: '', description: '', priority: 'medium' as Task['priority'],
     status: 'todo' as Task['status'], dueDate: '', tags: '',
   });
 
-  // Invite form
+  // State for team member invitation form
+  // Stores email and role for inviting new team members
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<User['role']>('member');
 
-  // Filter tasks
+  // Filter tasks based on search query, priority, and assignee
+  // This creates a filtered list of tasks that match the current filter criteria
+  // Used across different view modes (board, list, calendar, analytics)
   const filteredTasks = tasks.filter(task => {
     const matchesSearch = task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       task.description.toLowerCase().includes(searchQuery.toLowerCase());
@@ -45,6 +60,8 @@ const Dashboard: React.FC = () => {
     return matchesSearch && matchesPriority && matchesAssignee;
   });
 
+  // Group filtered tasks by their status for the kanban board view
+  // This creates separate arrays for each status column (todo, in-progress, review, done)
   const tasksByStatus = {
     todo: filteredTasks.filter(t => t.status === 'todo'),
     'in-progress': filteredTasks.filter(t => t.status === 'in-progress'),
@@ -52,11 +69,14 @@ const Dashboard: React.FC = () => {
     done: filteredTasks.filter(t => t.status === 'done'),
   };
 
+  // Calculate overall task completion statistics
+  // Used to display progress bars and completion percentages in the dashboard
   const completedTasks = tasks.filter(t => t.status === 'done').length;
   const progressPercent = tasks.length > 0 ? Math.round((completedTasks / tasks.length) * 100) : 0;
   const unreadNotifications = notifications.filter(n => !n.read).length;
 
-  // Drag handlers
+  // Drag and drop handlers for task movement between status columns
+  // These functions manage the drag state and update task status when dropped
   const handleDragStart = (taskId: string) => setDraggedTask(taskId);
   const handleDragEnd = () => setDraggedTask(null);
   const handleDrop = (status: Task['status']) => {
@@ -66,7 +86,9 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  // Create task handler
+  // Handle creation of new tasks from the form data
+  // Validates required fields, processes tags, assigns default assignee,
+  // and resets form after successful creation
   const handleCreateTask = () => {
     if (!newTask.title.trim()) return;
     addTask({
@@ -86,7 +108,8 @@ const Dashboard: React.FC = () => {
     setShowCreateTask(false);
   };
 
-  // Priority colors
+  // Configuration objects for styling different priority levels and task statuses
+  // These define colors, backgrounds, and icons used throughout the UI
   const priorityConfig = {
     low: { bg: 'bg-slate-100 dark:bg-slate-800', text: 'text-slate-600 dark:text-slate-400', dot: 'bg-slate-400' },
     medium: { bg: 'bg-blue-100 dark:bg-blue-900/30', text: 'text-blue-600 dark:text-blue-400', dot: 'bg-blue-500' },
@@ -101,6 +124,9 @@ const Dashboard: React.FC = () => {
     done: { label: 'Done', color: 'bg-green-500', icon: '✅' },
   };
 
+  // Utility function to format timestamps into relative time strings
+  // Converts absolute timestamps to human-readable "time ago" format
+  // Used for displaying notification timestamps and activity times
   const getTimeAgo = (timestamp: string) => {
     const now = new Date();
     const date = new Date(timestamp);
@@ -113,7 +139,9 @@ const Dashboard: React.FC = () => {
     return `${diffDays}d ago`;
   };
 
-  // Task Card Component
+  // TaskCard Component - Renders individual task cards for the kanban board
+  // Handles drag-and-drop, task details display, starring, and visual styling
+  // Includes task metadata like priority, tags, assignees, and subtasks
   const TaskCard: React.FC<{ task: Task }> = ({ task }) => (
     <div
       draggable
@@ -245,9 +273,11 @@ const Dashboard: React.FC = () => {
     </div>
   );
 
+  // Main dashboard layout with responsive navigation and content areas
+  // The layout adapts between light/dark themes and includes sticky navigation
   return (
     <div className={`min-h-screen transition-colors duration-300 ${darkMode ? 'bg-gray-950' : 'bg-slate-50'}`}>
-      {/* Navigation */}
+      {/* Top Navigation Bar - Contains workspace selector, tabs, search, theme, notifications, and user menu */}
       <nav className={`sticky top-0 z-40 backdrop-blur-xl border-b ${
         darkMode ? 'bg-gray-950/80 border-gray-800' : 'bg-white/80 border-gray-200'
       }`}>
@@ -585,9 +615,9 @@ const Dashboard: React.FC = () => {
         </div>
       </nav>
 
-      {/* Main Content */}
+      {/* Main Content Area - Contains the primary dashboard content based on selected tab */}
       <main className="max-w-[1600px] mx-auto px-4 lg:px-8 py-6">
-        {/* Tasks Tab */}
+        {/* Tasks Tab - Main task management interface with multiple view modes */}
         {tabView === 'tasks' && (
           <>
             {/* Header */}
@@ -689,7 +719,7 @@ const Dashboard: React.FC = () => {
               </div>
             </div>
 
-            {/* Board View */}
+            {/* Kanban Board View - Displays tasks in columns by status with drag-and-drop */}
             {viewMode === 'board' && (
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
                 {(Object.keys(tasksByStatus) as Task['status'][]).map(status => (
@@ -866,7 +896,7 @@ const Dashboard: React.FC = () => {
               </div>
             )}
 
-            {/* Analytics View */}
+            {/* Analytics View - Shows task statistics, progress charts, and data visualizations */}
             {viewMode === 'analytics' && (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
                 {/* Stats Cards */}

@@ -7,6 +7,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
+/**
+ * User Model - Represents a user in the TeamTasker application
+ *
+ * Extends Laravel's Authenticatable class with Sanctum API token support.
+ * Handles user authentication, password hashing, and API token management.
+ */
 class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable;
